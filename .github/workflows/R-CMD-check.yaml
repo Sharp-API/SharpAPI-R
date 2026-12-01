@@ -39,13 +39,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: r-lib/actions/setup-r@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
+      - uses: r-lib/actions/setup-r@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2.13.0
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config['http-user-agent'] }}
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
+      - uses: r-lib/actions/setup-r-dependencies@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2.13.0
         with:
           extra-packages: any::rcmdcheck, any::roxygen2
           needs: check
@@ -104,7 +104,7 @@ jobs:
           echo "Committed documentation is up to date."
         shell: bash
 
-      - uses: r-lib/actions/check-r-package@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
+      - uses: r-lib/actions/check-r-package@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2.13.0
         with:
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"note"'
