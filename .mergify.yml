@@ -36,10 +36,10 @@ merge_protections_settings:
     - check-success = ubuntu-latest (oldrel-1)
     - check-success = public-text
     - label = sa-approved
-    - label != do-not-merge
-    - label != sa-needs-attention
-    - label != sa-signoff:hold
-    - label != sa-gate:hold
+    - -label = do-not-merge
+    - -label = sa-needs-attention
+    - -label = sa-signoff:hold
+    - -label = sa-gate:hold
 
 queue_rules:
   - name: reviewed
@@ -54,10 +54,10 @@ queue_rules:
       - check-success = ubuntu-latest (oldrel-1)
       - check-success = public-text
       - label = sa-approved
-      - label != do-not-merge
-      - label != sa-needs-attention
-      - label != sa-signoff:hold
-      - label != sa-gate:hold
+      - -label = do-not-merge
+      - -label = sa-needs-attention
+      - -label = sa-signoff:hold
+      - -label = sa-gate:hold
     # Only R-CMD-check.yaml re-runs on the queue's own branch (it listens on
     # mergify/merge-queue/**); the review verdict and public-text are evaluated
     # on the pull request itself, so they stay in queue_conditions.
