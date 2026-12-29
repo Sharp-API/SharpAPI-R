@@ -47,4 +47,4 @@ No key yet? Play offline with the free [sample dataset](https://github.com/Sharp
 
 ## Status
 
-Version 0.1.1, available via [r-universe](https://sharp-api.r-universe.dev/sharpapi). Changes are listed in [NEWS.md](NEWS.md). To report a security issue, see [SECURITY.md](SECURITY.md). MIT license.
+Version 0.1.2, available via [r-universe](https://sharp-api.r-universe.dev/sharpapi). Changes are listed in [NEWS.md](NEWS.md). To report a security issue, see [SECURITY.md](SECURITY.md). MIT license.

@@ -67,6 +67,50 @@ sharpapi_get <- function(path, ...) {
   )
 }
 
+# The three forms of one price, under the API's names.
+PRICE_COLUMNS <- c("odds_american", "odds_decimal", "odds_probability")
+
+# As the API rounds: a tie goes up, so -320 is 1.313. `round()` takes 1.3125 to
+# the even digit, 1.312.
+round_up_ties <- function(x, digits) floor(x * 10^digits + 0.5) / 10^digits
+
+# `rows` with all three prices if they carry one of them, else as they are.
+#
+# The API sends the price in one format: the one `odds_format` names, American
+# by default from February 1, 2027. The two others are worked out from it and
+# rounded as the API rounds them, decimal to 3 places and probability to 4. A
+# price outside its range (American 0, decimal 1, probability 0 or 1) is no
+# price, and the others are 0 then. A missing price stays missing.
+fill_prices <- function(rows) {
+  if (!is.data.frame(rows)) return(rows)
+  # Rows inside rows: the sides of an arbitrage row, and the prices of an event
+  # when odds are grouped by event. Each is a list column of data frames.
+  for (name in intersect(c("legs", "odds"), names(rows))) {
+    if (is.list(rows[[name]])) rows[[name]] <- lapply(rows[[name]], fill_prices)
+  }
+
+  sent <- intersect(PRICE_COLUMNS, names(rows))
+  if (length(sent) != 1L) return(rows)
+  price <- as.numeric(rows[[sent]])
+  decimal <- switch(sent,
+    odds_american = ifelse(price > 0, 1 + price / 100, 1 - 100 / price),
+    odds_decimal = price,
+    odds_probability = 1 / price
+  )
+  is_price <- is.finite(decimal) & decimal > 1
+  worked_out <- list(
+    odds_american = round(ifelse(decimal >= 2, 100 * (decimal - 1), -100 / (decimal - 1))),
+    odds_decimal = round_up_ties(decimal, 3),
+    odds_probability = round_up_ties(1 / decimal, 4)
+  )
+  at <- match(sent, names(rows))
+  for (name in setdiff(PRICE_COLUMNS, sent)) {
+    rows[[name]] <- ifelse(is.na(price), NA_real_, ifelse(is_price, worked_out[[name]], 0))
+  }
+  # Together and in the API's order, where the one price was.
+  rows[append(setdiff(names(rows), PRICE_COLUMNS), PRICE_COLUMNS, after = at - 1L)]
+}
+
 #' List sports with live event counts
 #'
 #' @return A data frame with one row per sport. Columns include `id`,
@@ -141,7 +185,7 @@ sharpapi_sports <- function() {
 #' }
 #' @export
 sharpapi_odds <- function(...) {
-  as.data.frame(sharpapi_get("/odds", ...)$data)
+  fill_prices(as.data.frame(sharpapi_get("/odds", ...)$data))
 }
 
 #' Positive expected value opportunities
@@ -182,7 +226,7 @@ sharpapi_odds <- function(...) {
 #' }
 #' @export
 sharpapi_ev <- function(...) {
-  as.data.frame(sharpapi_get("/opportunities/ev", ...)$data)
+  fill_prices(as.data.frame(sharpapi_get("/opportunities/ev", ...)$data))
 }
 
 #' Arbitrage opportunities
@@ -223,5 +267,5 @@ sharpapi_ev <- function(...) {
 #' }
 #' @export
 sharpapi_arbitrage <- function(...) {
-  as.data.frame(sharpapi_get("/opportunities/arbitrage", ...)$data)
+  fill_prices(as.data.frame(sharpapi_get("/opportunities/arbitrage", ...)$data))
 }

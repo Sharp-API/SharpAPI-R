@@ -1,3 +1,13 @@
+# sharpapi 0.1.2
+
+* A row with one price has all three again. The API sends such rows when a
+  request names `odds_format`, and from February 1, 2027 also when it names
+  none: `odds_american` only. `sharpapi_odds()`, `sharpapi_ev()` and
+  `sharpapi_arbitrage()` now work out the prices that were not sent, so
+  `odds_american`, `odds_decimal` and `odds_probability` are there as before.
+  Update before that day: earlier versions have no `odds_decimal` column from
+  then on, and code that sorts by it stops with an error.
+
 # sharpapi 0.1.1
 
 * Every help page now has a small example that runs offline, with no API key
