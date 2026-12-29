@@ -70,6 +70,10 @@ sharpapi_get <- function(path, ...) {
 # The three forms of one price, under the API's names.
 PRICE_COLUMNS <- c("odds_american", "odds_decimal", "odds_probability")
 
+# As the API rounds: a tie goes up, so -320 is 1.313. `round()` takes 1.3125 to
+# the even digit, 1.312.
+round_up_ties <- function(x, digits) floor(x * 10^digits + 0.5) / 10^digits
+
 # `rows` with all three prices if they carry one of them, else as they are.
 #
 # The API sends the price in one format: the one `odds_format` names, American
@@ -96,8 +100,8 @@ fill_prices <- function(rows) {
   is_price <- is.finite(decimal) & decimal > 1
   worked_out <- list(
     odds_american = round(ifelse(decimal >= 2, 100 * (decimal - 1), -100 / (decimal - 1))),
-    odds_decimal = round(decimal, 3),
-    odds_probability = round(1 / decimal, 4)
+    odds_decimal = round_up_ties(decimal, 3),
+    odds_probability = round_up_ties(1 / decimal, 4)
   )
   at <- match(sent, names(rows))
   for (name in setdiff(PRICE_COLUMNS, sent)) {

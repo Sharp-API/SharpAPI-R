@@ -38,6 +38,11 @@ test_that("American prices give the decimal and the probability the API sends", 
   got <- fill_prices(data.frame(odds_american = american))
   expect_equal(got$odds_decimal, decimal)
   expect_equal(got$odds_probability, probability)
+
+  # Ties, which the API rounds up: 1.3125, 1.0125 and 0.15625.
+  ties <- fill_prices(data.frame(odds_american = c(-320, -8000, 540)))
+  expect_equal(ties$odds_decimal, c(1.313, 1.013, 6.4))
+  expect_equal(ties$odds_probability, c(0.7619, 0.9877, 0.1563))
 })
 
 test_that("rows with all prices, or with none, stay as they are", {
